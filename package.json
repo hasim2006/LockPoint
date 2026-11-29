@@ -31,7 +31,7 @@
   "author": "RoomTrace Engineering",
   "license": "Apache-2.0",
   "devDependencies": {
-    "concurrently": "^9.1.2",
+    "concurrently": "^10.0.7",
     "typescript": "^5.8.2"
   }
 }
