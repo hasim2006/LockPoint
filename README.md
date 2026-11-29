@@ -14,6 +14,8 @@
 
 **Production-grade full-stack spatial computing system that detects, locks, stores, and measures the physical movement of objects inside indoor environments using smartphone cameras, computer vision, and ARCore/ARKit spatial mapping.**
 
+> **Project Identity Note:** LockPoint (`roomtrace-monorepo` / `@roomtrace/*` workspaces) is the spatial object movement and indoor tracking engine deployed at the Vercel link above.
+
 [Explore Live Demo](https://roomtrace-fnwdw11wn-hasim2006s-projects.vercel.app/) • [View Architecture](#-system-architecture) • [Quickstart Guide](#-quickstart--local-development) • [API Reference](#-api-endpoints)
 
 ---
