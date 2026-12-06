@@ -28,8 +28,8 @@
     "fastify",
     "typescript"
   ],
-  "author": "RoomTrace Engineering",
-  "license": "Apache-2.0",
+  "author": "Mohammad Hasim",
+  "license": "MIT",
   "devDependencies": {
     "concurrently": "^9.1.2",
     "typescript": "^5.8.2"

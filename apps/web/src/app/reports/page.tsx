@@ -3,16 +3,22 @@
 import React, { useEffect, useState } from 'react';
 import { FileSpreadsheet, Download, Clock, CheckCircle, AlertTriangle, ArrowRight } from 'lucide-react';
 import { MovementReportSummary } from '@roomtrace/types';
+import { apiFetch } from '../../lib/api-client';
 
 export default function ReportsPage() {
   const [summary, setSummary] = useState<MovementReportSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/v1/rooms/room-conf-3b/reports/summary')
+    apiFetch('/api/v1/rooms')
       .then((r) => r.json())
+      .then((roomsRes) => {
+        const firstRoomId = roomsRes?.data?.[0]?.id;
+        if (!firstRoomId) return null;
+        return apiFetch(`/api/v1/rooms/${firstRoomId}/reports/summary`).then((r) => r.json());
+      })
       .then((res) => {
-        if (res.success) setSummary(res.data);
+        if (res?.success) setSummary(res.data);
       })
       .finally(() => setLoading(false));
   }, []);

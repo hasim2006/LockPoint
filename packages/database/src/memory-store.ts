@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 import {
   User,
   Organization,
@@ -38,15 +40,20 @@ export class MemoryDatabaseRepository implements IDatabaseRepository {
       updatedAt: '2026-01-10T08:00:00.000Z',
     });
 
-    // 2. Seed User
+    // 2. Seed User (never uses a predictable static password in production)
     const userId = 'user-alex-01';
+    const seedPassword =
+      process.env.DEMO_ADMIN_PASSWORD ||
+      (process.env.NODE_ENV === 'test'
+        ? 'RoomTraceTestPass#2026'
+        : crypto.randomBytes(24).toString('hex'));
     this.users.set(userId, {
       id: userId,
       email: 'alex@roomtrace.io',
       fullName: 'Alex Rivera',
       role: 'ADMIN',
       organizationId: orgId,
-      passwordHash: '$2b$12$K8y57tqZ0M6m9FhW/rJk.eX0ZgD6.1u7sP.T0V1N1Y4b3Q8c8j8g2', // "password123"
+      passwordHash: bcrypt.hashSync(seedPassword, 10),
       createdAt: '2026-01-10T08:00:00.000Z',
       updatedAt: '2026-01-10T08:00:00.000Z',
     });
@@ -353,6 +360,15 @@ export class MemoryDatabaseRepository implements IDatabaseRepository {
     return null;
   }
 
+  async findUserCredentialsByEmail(email: string): Promise<(User & { passwordHash: string }) | null> {
+    for (const user of this.users.values()) {
+      if (user.email.toLowerCase() === email.toLowerCase()) {
+        return { ...user };
+      }
+    }
+    return null;
+  }
+
   async findUserById(id: string): Promise<User | null> {
     const user = this.users.get(id);
     if (!user) return null;
@@ -553,10 +569,10 @@ export class MemoryDatabaseRepository implements IDatabaseRepository {
     return id;
   }
 
-  async getProcessingJob(jobId: string): Promise<{ id: string; status: string; progress: number } | null> {
+  async getProcessingJob(jobId: string): Promise<{ id: string; scanId?: string; status: string; progress: number } | null> {
     const job = this.jobs.get(jobId);
     if (!job) return null;
-    return { id: job.id, status: job.status, progress: job.progress };
+    return { id: job.id, scanId: job.scanId, status: job.status, progress: job.progress };
   }
 
   async updateProcessingJob(jobId: string, status: string, progress: number, error?: string): Promise<void> {

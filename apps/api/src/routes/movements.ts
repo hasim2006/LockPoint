@@ -1,13 +1,19 @@
 import { FastifyInstance, FastifyPluginOptions } from 'fastify';
 import { getDatabase } from '@roomtrace/database';
 import { MovementReportSummary } from '@roomtrace/types';
+import { assertRoomOwnership, requireAuth } from '../middleware/auth';
 
 export async function movementsRoutes(fastify: FastifyInstance, _opts: FastifyPluginOptions) {
   const db = getDatabase();
 
+  fastify.addHook('preHandler', requireAuth);
+
   // GET /api/v1/rooms/:roomId/movements
   fastify.get('/rooms/:roomId/movements', async (request, reply) => {
     const { roomId } = request.params as { roomId: string };
+    const room = await assertRoomOwnership(roomId, request, reply);
+    if (!room) return;
+
     const movements = await db.findMovementsByRoom(roomId);
     return reply.send({ success: true, data: movements });
   });
@@ -15,6 +21,17 @@ export async function movementsRoutes(fastify: FastifyInstance, _opts: FastifyPl
   // GET /api/v1/scans/:scanId/movements
   fastify.get('/scans/:scanId/movements', async (request, reply) => {
     const { scanId } = request.params as { scanId: string };
+    const scan = await db.findScanById(scanId);
+    if (!scan) {
+      return reply.code(404).send({
+        success: false,
+        error: { code: 'SCAN_NOT_FOUND', message: `Scan ${scanId} not found` },
+      });
+    }
+
+    const room = await assertRoomOwnership(scan.roomId, request, reply);
+    if (!room) return;
+
     const movements = await db.findMovementsByScan(scanId);
     return reply.send({ success: true, data: movements });
   });
@@ -22,13 +39,8 @@ export async function movementsRoutes(fastify: FastifyInstance, _opts: FastifyPl
   // GET /api/v1/rooms/:roomId/reports/summary
   fastify.get('/rooms/:roomId/reports/summary', async (request, reply) => {
     const { roomId } = request.params as { roomId: string };
-    const room = await db.findRoomById(roomId);
-    if (!room) {
-      return reply.code(404).send({
-        success: false,
-        error: { code: 'ROOM_NOT_FOUND', message: `Room ${roomId} not found` },
-      });
-    }
+    const room = await assertRoomOwnership(roomId, request, reply);
+    if (!room) return;
 
     const scans = await db.findScansByRoom(roomId);
     const baselineScan = scans.find((s) => s.scanType === 'BASELINE') || scans[scans.length - 1];

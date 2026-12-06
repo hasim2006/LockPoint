@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Activity, Server, Database, Cpu, HardDrive } from 'lucide-react';
+import { apiFetch } from '../../lib/api-client';
 
 export default function AdminPage() {
   const [health, setHealth] = useState<any>(null);
@@ -9,8 +10,8 @@ export default function AdminPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/v1/admin/health').then((r) => r.json()),
-      fetch('/api/v1/admin/stats').then((r) => r.json()),
+      apiFetch('/api/v1/admin/health').then((r) => r.json()),
+      apiFetch('/api/v1/admin/stats').then((r) => r.json()),
     ]).then(([hRes, sRes]) => {
       if (hRes.success) setHealth(hRes);
       if (sRes.success) setStats(sRes.data);

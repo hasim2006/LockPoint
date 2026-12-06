@@ -1,5 +1,6 @@
 import { FastifyInstance, FastifyPluginOptions } from 'fastify';
 import { getDatabase } from '@roomtrace/database';
+import { requireAuth, requireRole } from '../middleware/auth';
 
 export async function adminRoutes(fastify: FastifyInstance, _opts: FastifyPluginOptions) {
   const db = getDatabase();
@@ -19,8 +20,8 @@ export async function adminRoutes(fastify: FastifyInstance, _opts: FastifyPlugin
     });
   });
 
-  fastify.get('/stats', async (_request, reply) => {
-    const orgId = 'org-acme-01';
+  fastify.get('/stats', { preHandler: [requireAuth, requireRole('ADMIN')] }, async (request, reply) => {
+    const orgId = request.authUser!.organizationId;
     const rooms = await db.findRoomsByOrg(orgId);
 
     let totalScans = 0;
@@ -44,8 +45,7 @@ export async function adminRoutes(fastify: FastifyInstance, _opts: FastifyPlugin
         totalScans,
         totalObjectsTracked: totalObjects,
         totalMovementEvents: totalMovements,
-        uptimeSeconds: process.uptime(),
-        memoryUsage: process.memoryUsage(),
+        uptimeSeconds: Math.floor(process.uptime()),
       },
     });
   });

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Room, RoomScan, TrackedObject, MovementEvent } from '@roomtrace/types';
 import { SpatialCanvas } from '../../../components/spatial-canvas';
+import { apiFetch } from '../../../lib/api-client';
 
 interface RoomDetailProps {
   params: Promise<{ id: string }>;
@@ -35,8 +36,8 @@ export default function RoomDetailPage({ params }: RoomDetailProps) {
     async function loadRoom() {
       try {
         const [roomRes, mvtRes] = await Promise.all([
-          fetch(`/api/v1/rooms/${roomId}`).then((r) => r.json()),
-          fetch(`/api/v1/rooms/${roomId}/movements`).then((r) => r.json()),
+          apiFetch(`/api/v1/rooms/${roomId}`).then((r) => r.json()),
+          apiFetch(`/api/v1/rooms/${roomId}/movements`).then((r) => r.json()),
         ]);
 
         if (roomRes.success) {

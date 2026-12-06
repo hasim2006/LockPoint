@@ -5,8 +5,9 @@ COPY package*.json ./
 COPY packages/ packages/
 COPY apps/web/ apps/web/
 
-RUN npm install --workspaces
-RUN npm --workspace=@roomtrace/web run build
+RUN npm ci --workspaces
+RUN npm --workspace=@roomtrace/web run build && chown -R node:node /app
 
+USER node
 EXPOSE 3000
 CMD ["npm", "--workspace=@roomtrace/web", "run", "start"]

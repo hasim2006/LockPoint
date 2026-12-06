@@ -15,6 +15,7 @@ import {
   MoveRight,
 } from 'lucide-react';
 import { Room, RoomScan, MovementEvent } from '@roomtrace/types';
+import { apiFetch } from '../lib/api-client';
 
 export default function DashboardPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -24,13 +25,15 @@ export default function DashboardPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [roomsRes, mvtRes] = await Promise.all([
-          fetch('/api/v1/rooms').then((r) => r.json()),
-          fetch('/api/v1/rooms/room-conf-3b/movements').then((r) => r.json()),
-        ]);
-
-        if (roomsRes.success) setRooms(roomsRes.data);
-        if (mvtRes.success) setRecentMovements(mvtRes.data);
+        const roomsRes = await apiFetch('/api/v1/rooms').then((r) => r.json());
+        if (roomsRes.success) {
+          setRooms(roomsRes.data);
+          const firstRoomId = roomsRes.data?.[0]?.id;
+          if (firstRoomId) {
+            const mvtRes = await apiFetch(`/api/v1/rooms/${firstRoomId}/movements`).then((r) => r.json());
+            if (mvtRes.success) setRecentMovements(mvtRes.data);
+          }
+        }
       } catch (err) {
         console.error('Failed to load dashboard data:', err);
       } finally {

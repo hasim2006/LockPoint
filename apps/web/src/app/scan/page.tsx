@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Room, MovementEvent, ObjectCategory } from '@roomtrace/types';
 import { useUserProfile } from '../../lib/profile';
+import { apiFetch } from '../../lib/api-client';
 
 export default function ScanSimulatorPage() {
   const { profile } = useUserProfile();
@@ -53,7 +54,7 @@ export default function ScanSimulatorPage() {
 
   // Fetch rooms
   useEffect(() => {
-    fetch('/api/v1/rooms')
+    apiFetch('/api/v1/rooms')
       .then((r) => r.json())
       .then((res) => {
         if (res.success && res.data.length > 0) {
@@ -429,7 +430,7 @@ export default function ScanSimulatorPage() {
     }
 
     try {
-      const res = await fetch(`/api/v1/rooms/${selectedRoomId}/scans`, {
+      const res = await apiFetch(`/api/v1/rooms/${selectedRoomId}/scans`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -455,7 +456,7 @@ export default function ScanSimulatorPage() {
           setGuidanceMessage('Scan aligned successfully with baseline map!');
 
           // Fetch updated movements
-          const mvtRes = await fetch(`/api/v1/rooms/${selectedRoomId}/movements`).then((r) => r.json());
+          const mvtRes = await apiFetch(`/api/v1/rooms/${selectedRoomId}/movements`).then((r) => r.json());
           if (mvtRes.success) {
             setScanResult({
               scanId: res.data.scan.id,

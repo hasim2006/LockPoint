@@ -12,6 +12,7 @@ import {
 export interface IDatabaseRepository {
   // Users & Auth
   findUserByEmail(email: string): Promise<User | null>;
+  findUserCredentialsByEmail(email: string): Promise<(User & { passwordHash: string }) | null>;
   findUserById(id: string): Promise<User | null>;
   createUser(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>, passwordHash: string): Promise<User>;
 
@@ -49,6 +50,6 @@ export interface IDatabaseRepository {
 
   // Processing Jobs
   createProcessingJob(scanId: string, payload: ScanProcessingJobPayload): Promise<string>;
-  getProcessingJob(jobId: string): Promise<{ id: string; status: string; progress: number } | null>;
+  getProcessingJob(jobId: string): Promise<{ id: string; scanId?: string; status: string; progress: number } | null>;
   updateProcessingJob(jobId: string, status: string, progress: number, error?: string): Promise<void>;
 }

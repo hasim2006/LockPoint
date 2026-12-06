@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Search, Filter, Boxes, Edit2, Check, X, ArrowUpRight } from 'lucide-react';
 import { TrackedObject } from '@roomtrace/types';
+import { apiFetch } from '../../lib/api-client';
 
 export default function ObjectsPage() {
   const [objects, setObjects] = useState<TrackedObject[]>([]);
@@ -12,10 +13,15 @@ export default function ObjectsPage() {
   const [editName, setEditName] = useState('');
 
   useEffect(() => {
-    fetch('/api/v1/rooms/room-conf-3b/objects')
+    apiFetch('/api/v1/rooms')
       .then((r) => r.json())
+      .then((roomsRes) => {
+        const firstRoomId = roomsRes?.data?.[0]?.id;
+        if (!firstRoomId) return null;
+        return apiFetch(`/api/v1/rooms/${firstRoomId}/objects`).then((r) => r.json());
+      })
       .then((res) => {
-        if (res.success) setObjects(res.data);
+        if (res?.success) setObjects(res.data);
       });
   }, []);
 
@@ -25,7 +31,7 @@ export default function ObjectsPage() {
   };
 
   const handleSaveEdit = async (id: string) => {
-    const res = await fetch(`/api/v1/objects/${id}`, {
+    const res = await apiFetch(`/api/v1/objects/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userDefinedName: editName }),

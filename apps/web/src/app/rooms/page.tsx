@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DoorOpen, Plus, Search, Layers, Calendar, ChevronRight, Check } from 'lucide-react';
 import { Room } from '@roomtrace/types';
+import { apiFetch } from '../../lib/api-client';
 
 export default function RoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -13,7 +14,7 @@ export default function RoomsPage() {
   const [newBuilding, setNewBuilding] = useState('Building A');
 
   useEffect(() => {
-    fetch('/api/v1/rooms')
+    apiFetch('/api/v1/rooms')
       .then((r) => r.json())
       .then((res) => {
         if (res.success) setRooms(res.data);
@@ -24,7 +25,7 @@ export default function RoomsPage() {
     e.preventDefault();
     if (!newRoomName.trim()) return;
 
-    const res = await fetch('/api/v1/rooms', {
+    const res = await apiFetch('/api/v1/rooms', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

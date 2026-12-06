@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { Sidebar } from './sidebar';
 import { Navbar } from './navbar';
+import { AuthGate } from './auth-gate';
+import { getAuthToken, onAuthChanged } from '../lib/api-client';
 
 const mobileBottomNav = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
@@ -25,7 +27,17 @@ const mobileBottomNav = [
 
 export function LayoutShell({ children }: { children: React.ReactNode }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [checkedAuth, setCheckedAuth] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    setAuthenticated(Boolean(getAuthToken()));
+    setCheckedAuth(true);
+    return onAuthChanged(() => {
+      setAuthenticated(Boolean(getAuthToken()));
+    });
+  }, []);
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -43,6 +55,14 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
+
+  if (!checkedAuth) {
+    return <div className="min-h-screen bg-slate-950" />;
+  }
+
+  if (!authenticated) {
+    return <AuthGate onAuthenticated={() => setAuthenticated(true)} />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row w-full overflow-x-hidden">
