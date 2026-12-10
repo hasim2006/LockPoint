@@ -31,7 +31,7 @@
   "author": "Mohammad Hasim",
   "license": "MIT",
   "devDependencies": {
-    "concurrently": "^9.1.2",
+    "concurrently": "^10.1.0",
     "typescript": "^5.8.2"
   }
 }
