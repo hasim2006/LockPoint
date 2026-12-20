@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@fastify/cors": "^10.1.0",
-    "@fastify/helmet": "^13.0.1",
+    "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.0",
-    "@fastify/swagger": "^9.4.2",
+    "@fastify/swagger": "^9.10.0",
     "@fastify/swagger-ui": "^6.1.5",
     "@roomtrace/auth": "*",
     "@roomtrace/config": "*",
@@ -21,10 +21,10 @@
     "@roomtrace/observability": "*",
     "@roomtrace/spatial": "*",
     "@roomtrace/types": "*",
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.10"
   },
   "devDependencies": {
-    "tsx": "^4.19.3",
+    "tsx": "^4.23.16",
     "typescript": "^5.8.2"
   }
 }
