@@ -21,7 +21,7 @@
     "@roomtrace/observability": "*",
     "@roomtrace/spatial": "*",
     "@roomtrace/types": "*",
-    "fastify": "^5.2.1"
+    "fastify": "^5.12.8"
   },
   "devDependencies": {
     "tsx": "^4.19.3",
